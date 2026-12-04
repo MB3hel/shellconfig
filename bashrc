@@ -138,7 +138,6 @@ PS1+="\$ "
 
 # --------------------------------------------------------------------------------------------------
 
-
 # Configure ls colors
 if type dircolors > /dev/null 2>&1; then
     eval `dircolors ~/.shellconfig/dir_colors`
@@ -146,6 +145,11 @@ fi
 
 # Load aliases / functions used in both zsh and bash
 . ~/.shellconfig/aliases
+
+# Set variable if we detect we are in PuTTY (allows vimconfig and tmuxconfig to adapt)
+if __in_putty; then
+    export IN_PUTTY=1
+fi
 
 # Run this once first time bashrc is sourced since prompt command
 # is changed in this and arrow is not initially valid
