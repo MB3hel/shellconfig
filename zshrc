@@ -103,9 +103,9 @@ __prompt_construct(){
     # Set __PROMPT_ARROW based on exit status of last command
     # Green arrow on exit status 0, else red
     if [ $? -ne 0 ]; then
-        __PROMPT_ARROW="$(printf "%%{\e[01;31m%%}→%%{\e[00m%%}")"
+        __PROMPT_ARROW="$(printf "%%{\e[00;91m%%}→%%{\e[00m%%}")"
     else
-        __PROMPT_ARROW="$(printf "%%{\e[01;32m%%}→%%{\e[00m%%}")"
+        __PROMPT_ARROW="$(printf "%%{\e[00;92m%%}→%%{\e[00m%%}")"
     fi
 }
 precmd_functions=(__prompt_construct $precmd_functions)
@@ -154,14 +154,14 @@ __prompt_git(){
                 ;;
         esac
     done < <(git status --porcelain=v2 --branch 2>/dev/null)
-    [ ! -z "$git_branch" ] && printf "(%%{\e[01;36m%%}${git_branch}%%{\e[01;31m%%}${git_dirty}%%{\e[00m%%})"
+    [ ! -z "$git_branch" ] && printf "(%%{\e[00;96m%%}${git_branch}%%{\e[00;91m%%}${git_dirty}%%{\e[00m%%})"
 }
 
 
 # Different color for native windows prompts
-PCOLOR="$fg_bold[green]"
+PCOLOR=$'\e[0;92m'
 if [ "$(uname -o)" = "Msys" ]; then
-    PCOLOR="$fg[yellow]"
+    PCOLOR=$'\e[0;33m'
 fi
 PS1+="[%{$PCOLOR%}%n@%m:%{$fg_bold[blue]%}%1~%{$reset_color%}]"
 PS1+="\$(__prompt_git)"
