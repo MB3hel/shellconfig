@@ -178,3 +178,9 @@ fi
 # Load aliases / functions used in both zsh and bash
 . ~/.shellconfig/aliases
 
+
+# Set variable if we detect we are in PuTTY (allows vimconfig and tmuxconfig to adapt)
+if __in_putty; then
+    export IN_PUTTY=1
+fi
+

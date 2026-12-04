@@ -116,3 +116,44 @@ if [ "$(uname -o)" = "Msys" ]; then
     create_wlalias msys2                    # MSYS2 launcher from scoop
 fi
 
+
+# Use device attributes queries to check if running in ssh session under putty
+__in_putty() {
+    # Ensure in an SSH session
+    if [[ -z "$SSH_CLIENT" ]] && [[ -z "$SSH_TTY" ]] && [[ -z "$SSH_CONNECTION" ]]; then
+        echo "NOT SSH"
+        return 1
+    fi
+
+    # Ensure terminal is really interactive
+    [[ -t 0 && -t 1 ]] || return 1
+
+    local old_tty da1 da2 char
+
+    # Query device attributes
+    old_tty="$(stty -g)"                                # Save old settings
+    stty -echo -icanon min 0 time 2                     # required for DA query
+    while IFS= read -r -t 0 < /dev/tty; do true; done   # Clear
+    printf '\e[c' > /dev/tty                            # Send Primary DA query
+    IFS= read -r -t 1 -d c da1 < /dev/tty               # Read response (until 'c')
+    while IFS= read -r -t 0 < /dev/tty; do true; done   # Clear
+    printf '\e[>c' > /dev/tty                           # Send Secondary DA query
+    IFS= read -r -t 1 -d c da2 < /dev/tty               # Read response (until 'c')
+    while IFS= read -r -t 0 < /dev/tty; do true; done   # Clear
+    stty "$old_tty"                                     # Restore settings
+
+    # Strip escape
+    da1="${da1#$'\e'}"
+    da2="${da2#$'\e'}"
+
+    echo "da1 = $da1"
+    echo "da2 = $da2"
+
+    # Check against PuTTY's hard-coded responses
+    if [[ "$da1" == $'\e[?6' && "$da2" == $'\e[>0;136;0' ]]; then
+        # This is PuTTY
+        return 0
+    fi
+    return 1
+}
+
