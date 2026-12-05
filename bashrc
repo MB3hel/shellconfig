@@ -137,6 +137,43 @@ PS1+="\$ "
 
 # --------------------------------------------------------------------------------------------------
 
+
+# --------------------------------------------------------------------------------------------------
+# preexec hook using DEBUG trap
+# --------------------------------------------------------------------------------------------------
+__in_prompt_command=1   # Set to 1 until first prompt to avoid hook running in rest of bashrc
+__preexec_armed=0       # Used to avoid duplication in commands with semicolon
+__preexec_start() {
+  __in_prompt_command=1
+  __preexec_armed=0
+}
+__preexec_end() {
+  __in_prompt_command=0
+  __preexec_armed=1
+}
+__preexec() {
+    # WARNING: THIS FUNCTION IS A DEBUG TRAP! IT WILL BE CALLED AN ABSURD NUMBER OF TIMES
+    #          - KEEP IT LIGHT!
+    #          - CHECK AND EXIT EARLY WHEN POSSIBLE
+
+    # Avoid PROMPT_COMMAND
+    [ "$__preexec_armed" -eq 0 ] && return
+    [ -n "$COMP_LINE" ] && return
+    [ "$__in_prompt_command" -eq 1 ] && return
+
+    # Actual preexec hooks below
+    __preexec_armed=0
+
+    # In tmux sessions, refresh env vars before running a command in case we re-attached
+    [ -n "$TMUX" ] && refreshenv-tmux
+}
+
+# THIS MUST BE THE LAST MODIFICATION TO PROMPT_COMMAND OR __preexec_start and __preexec_end WILL NOT
+# PROPERLY WRAP THE ENTIRE PROMPT_COMMAND SEQUENCE!
+PROMPT_COMMAND="__preexec_start;${PROMPT_COMMAND:+${PROMPT_COMMAND};}__preexec_end"
+trap '__preexec' DEBUG
+# --------------------------------------------------------------------------------------------------
+
 # Configure ls colors
 if type dircolors > /dev/null 2>&1; then
     eval `dircolors ~/.shellconfig/dir_colors`
@@ -155,12 +192,6 @@ if __in_putty; then
     # However, I prefer a block cursor normally. So "fake" that being the default by changing it now
     printf '\e[=2c'
 fi
-
-# In tmux sessions, refresh env vars before drawing prompt in case we re-attached
-if [ -n "$TMUX" ]; then
-    PROMPT_COMMAND=${PROMPT_COMMAND:+"$PROMPT_COMMAND; "}'refreshenv-tmux'
-fi
-
 
 # Run this once first time bashrc is sourced since prompt command
 # is changed in this and arrow is not initially valid
