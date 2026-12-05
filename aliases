@@ -1,5 +1,18 @@
 # This file must remain compatible with both bash and zsh
 
+# Expand an alias if it exists
+__expand_alias() {
+  local name="$1"
+  local raw_def
+  if raw_def=$(alias -- "$name" 2>/dev/null); then
+    local val="${raw_def#*=}"
+    eval "printf '%s\n' $val"
+  else
+    printf '%s\n' "$name"
+    return 1
+  fi
+}
+
 # General aliases
 alias ls='ls --color=auto'
 alias la='ls -A --color=auto'
@@ -18,53 +31,6 @@ if [ "$(uname -o)" != "Msys" ] && [ "$(uname -o)" != "Darwin" ]; then
     elif type gvim > /dev/null 2>&1; then
         alias vim="gvim -v"
     fi
-fi
-
-# Pickup changes to SSH agent when attaching to tmux from new login
-# This does nothing on windows. SSH_AUTH_SOCK not used on windows
-fixssh(){
-    if [ "$(uname -o)" != "Msys" ]; then
-        eval `tmux showenv -s SSH_AUTH_SOCK`
-        eval `tmux showenv -s SSH_AGENT_PID`
-    fi
-}
-
-# Pickup changes to IN_PUTTY variable when attaching to tmux from new terminal
-# This is used to refresh IN_PUTTY before calling applications that use it
-fixinputty(){
-    eval `tmux showenv -s IN_PUTTY`
-}
-
-# Expand an alias if it exists
-__expand_alias() {
-  local name="$1"
-  local raw_def
-  if raw_def=$(alias -- "$name" 2>/dev/null); then
-    local val="${raw_def#*=}"
-    eval "printf '%s\n' $val"
-  else
-    printf '%s\n' "$name"
-    return 1
-  fi
-}
-
-# When in tmux, make commands known to use certain env vars refresh those vars first
-fixssh-wrapper(){
-    fixssh > /dev/null 2>&1
-    "$@"
-}
-fixinputty-wrapper(){
-    fixinputty > /dev/null 2>&1
-    "$@"
-}
-if [ -n "$TMUX" ]; then
-    alias git="fixssh-wrapper git"
-    alias ssh="fixssh-wrapper ssh"
-    alias scp="fixssh-wrapper scp"
-    alias vim="fixinputty-wrapper $(__expand_alias vim)"
-    alias gvim="fixinputty-wrapper gvim"
-    alias vimx="fixinputty-wrapper vimx"
-    alias nvim="fixinputty-wrapper nvim"
 fi
 
 # open and trash functions / aliases (OS specific)
@@ -177,5 +143,24 @@ __in_putty() {
         return 0
     fi
     return 1
+}
+
+# Fix several environment variables inside tmux sessions
+# If a session is re-attached to later, these variables may change
+#   - SSH_* may change because we may have attached from a new login shell in which case the old
+#     agent is probably dead and we should use the new agent anyway
+#   - IN_PUTTY may change because we may have attached from a different terminal emulator
+#   - DISPLAY and WAYLAND_DISPLAY may have changed if we attached from a different GUI login
+refreshenv-tmux(){
+    if [ -n "$TMUX" ]; then
+        # On Windows, SSH_AUTH_SOCK isn't used. And trying to refresh it could break things
+        if [ "$(uname -o)" != "Msys" ]; then
+            eval `tmux showenv -s SSH_AUTH_SOCK`
+            eval `tmux showenv -s SSH_AGENT_PID`
+        fi
+        eval `tmux showenv -s IN_PUTTY`
+        eval `tmux showenv -s DISPLAY`
+        eval `tmux showenv -s WAYLAND_DISPLAY`
+    fi
 }
 

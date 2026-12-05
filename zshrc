@@ -12,6 +12,9 @@ HISTSIZE=10000
 SAVEHIST=10000
 setopt appendhistory
 
+# Hook management
+autoload -Uz add-zsh-hook
+
 # Tab completion (using oh-my-zsh's completion.zsh)
 autoload -Uz compinit && compinit
 source ~/.shellconfig/completion.zsh
@@ -178,6 +181,10 @@ fi
 # Load aliases / functions used in both zsh and bash
 . ~/.shellconfig/aliases
 
+# In tmux sessions, refresh env vars before running a command in case we re-attached
+if [ -n "$TMUX" ]; then
+    add-zsh-hook preexec refreshenv-tmux
+fi
 
 # Set variable if we detect we are in PuTTY (allows vimconfig and tmuxconfig to adapt)
 if __in_putty; then

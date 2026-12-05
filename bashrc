@@ -52,7 +52,7 @@ if type "wslpath" > /dev/null 2>&1; then
 fi
 
 # Make duplicate tab work in windows terminal using MSYS2
-if [ "$(uname -o)" = "Msys" ]; then
+if [ "$(uname -o)" = "Msys" ] || true; then
     PROMPT_COMMAND=${PROMPT_COMMAND:+"$PROMPT_COMMAND; "}'printf "\e]9;9;%s\e\\" "$(__msys_to_winpath "$PWD")"'
 fi
 
@@ -77,8 +77,7 @@ __prompt_construct(){
         __PROMPT_ARROW="$(printf "\001\e[00;92m\002→\001\e[00m\002")"
     fi
 }
-PROMPT_COMMAND="__prompt_construct; $PROMPT_COMMAND"
-
+PROMPT_COMMAND="__prompt_construct${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
 
 # Environment prefixes
 # MSYS2
@@ -156,6 +155,12 @@ if __in_putty; then
     # However, I prefer a block cursor normally. So "fake" that being the default by changing it now
     printf '\e[=2c'
 fi
+
+# In tmux sessions, refresh env vars before drawing prompt in case we re-attached
+if [ -n "$TMUX" ]; then
+    PROMPT_COMMAND=${PROMPT_COMMAND:+"$PROMPT_COMMAND; "}'refreshenv-tmux'
+fi
+
 
 # Run this once first time bashrc is sourced since prompt command
 # is changed in this and arrow is not initially valid
