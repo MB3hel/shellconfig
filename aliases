@@ -29,16 +29,42 @@ fixssh(){
     fi
 }
 
-# When in tmux, make commands known to use ssh run fixssh first
-# This avoids needing to manually run fixssh
+# Pickup changes to IN_PUTTY variable when attaching to tmux from new terminal
+# This is used to refresh IN_PUTTY before calling applications that use it
+fixinputty(){
+    eval `tmux showenv -s IN_PUTTY`
+}
+
+# Expand an alias if it exists
+__expand_alias() {
+  local name="$1"
+  local raw_def
+  if raw_def=$(alias -- "$name" 2>/dev/null); then
+    local val="${raw_def#*=}"
+    eval "printf '%s\n' $val"
+  else
+    printf '%s\n' "$name"
+    return 1
+  fi
+}
+
+# When in tmux, make commands known to use certain env vars refresh those vars first
 fixssh-wrapper(){
     fixssh > /dev/null 2>&1
+    "$@"
+}
+fixinputty-wrapper(){
+    fixinputty > /dev/null 2>&1
     "$@"
 }
 if [ -n "$TMUX" ]; then
     alias git="fixssh-wrapper git"
     alias ssh="fixssh-wrapper ssh"
     alias scp="fixssh-wrapper scp"
+    alias vim="fixinputty-wrapper $(__expand_alias vim)"
+    alias gvim="fixinputty-wrapper gvim"
+    alias vimx="fixinputty-wrapper vimx"
+    alias nvim="fixinputty-wrapper nvim"
 fi
 
 # open and trash functions / aliases (OS specific)
