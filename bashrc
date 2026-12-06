@@ -57,6 +57,7 @@ if [ "$(uname -o)" = "Msys" ] || true; then
 fi
 
 __prompt_venv(){
+    [ "${VIRTUAL_ENV_DISABLE_PROMPT:-}" != "disablebyshellconfig" ] && return 0
     if [ -n "$VIRTUAL_ENV" ]; then
         if [ -n "$VIRTUAL_ENV_PROMPT" ]; then
             printf "($VIRTUAL_ENV_PROMPT)"
@@ -94,7 +95,10 @@ if [[ -f /etc/debian_chroot ]]; then
     PS1+="($chroot_name)"
 fi
 PS1+='$(__prompt_venv)'
-VIRTUAL_ENV_DISABLE_PROMPT=1
+# Custom prompt puts the venv name after the arrow
+# But don't set this to something generic that a user might set
+# this allows the user to still disable by eg setting to 1
+VIRTUAL_ENV_DISABLE_PROMPT=disablebyshellconfig
 
 # Git status for prompt
 __prompt_git(){
