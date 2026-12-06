@@ -1,0 +1,18 @@
+{
+  "KPackageStructure": "KWin/Script",
+  "KPlugin": {
+    "Name": "Fix Global Menu Focus",
+    "Description": "Re-triggers global menu registration after a dialog or popup closes",
+    "Icon": "preferences-system-windows",
+    "Authors": [
+      {
+        "Name": "Marcus Behel"
+      }
+    ],
+    "Id": "fix-global-menu",
+    "Version": "1.0",
+    "License": "BSD-3-Clause"
+  },
+  "X-Plasma-API": "javascript",
+  "X-Plasma-MainScript": "code/main.js"
+}
