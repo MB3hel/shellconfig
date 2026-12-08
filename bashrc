@@ -148,12 +148,14 @@ PS1+="\$ "
 __in_prompt_command=1   # Set to 1 until first prompt to avoid hook running in rest of bashrc
 __preexec_armed=0       # Used to avoid duplication in commands with semicolon
 __preexec_start() {
-  __in_prompt_command=1
-  __preexec_armed=0
+    local rc=$?
+    __in_prompt_command=1
+    __preexec_armed=0
+    return $rc          # So the arrow function gets the right rc
 }
 __preexec_end() {
-  __in_prompt_command=0
-  __preexec_armed=1
+    __in_prompt_command=0
+    __preexec_armed=1
 }
 __preexec() {
     # WARNING: THIS FUNCTION IS A DEBUG TRAP! IT WILL BE CALLED AN ABSURD NUMBER OF TIMES
