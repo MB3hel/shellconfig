@@ -155,12 +155,12 @@ refreshenv-tmux(){
     if [ -n "$TMUX" ]; then
         # On Windows, SSH_AUTH_SOCK isn't used. And trying to refresh it could break things
         if [ "$(uname -o)" != "Msys" ]; then
-            eval `tmux showenv -s SSH_AUTH_SOCK`
-            eval `tmux showenv -s SSH_AGENT_PID`
+            eval `tmux showenv -s SSH_AUTH_SOCK 2>/dev/null`
+            eval `tmux showenv -s SSH_AGENT_PID 2>/dev/null`
         fi
-        eval `tmux showenv -s IN_PUTTY`
-        eval `tmux showenv -s DISPLAY`
-        eval `tmux showenv -s WAYLAND_DISPLAY`
+        eval `tmux showenv -s IN_PUTTY 2>/dev/null`
+        eval `tmux showenv -s DISPLAY 2>/dev/null`
+        eval `tmux showenv -s WAYLAND_DISPLAY 2>/dev/null`
     fi
 }
 
