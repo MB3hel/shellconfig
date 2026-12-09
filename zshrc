@@ -172,7 +172,7 @@ if [ "$(uname -o)" = "Msys" ]; then
     PCOLOR=$'\e[0;33m'
     [ -n "$USE_RED_PROMPT" ] && PCOLOR=$'\e[38;5;174m'
 fi
-PS1+="[%{$PCOLOR%}%n@%m:%{$fg_bold[blue]%}%1~%{$reset_color%}]"
+PS1+="[%{$PCOLOR%}%n@%m:%{"$'\e[0;94m'"%}%1~%{$reset_color%}]"
 PS1+="\$(__prompt_git)"
 PS1+="%% "
 
