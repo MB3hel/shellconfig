@@ -164,3 +164,23 @@ refreshenv-tmux(){
     fi
 }
 
+colordemo16() {
+    for i in {0..7}; do
+        # 0;30, 0;31, etc for FG
+        # 0;40, 0;41, etc for BG
+        printf "\033[0;3%sm  %3d  \033[0m\033[0;4%sm       \033[0m\n" "$i" "$i" "$i"
+    done
+    for i in {0..7}; do
+        n=$((i + 8))
+        # 0;90, 0;91, etc for FG
+        # 0;100, 0;101, etc for BG
+        printf "\033[0;9%sm  %3d  \033[0m\033[0;10%sm       \033[0m\n" "$i" "$n" "$i"
+    done
+}
+
+colordemo256() {
+    for i in {0..255}; do
+        printf "\033[38;5;%sm  %3d  \033[0m\033[48;5;%sm       \033[0m\n" "$i" "$i" "$i"
+    done
+}
+
