@@ -132,8 +132,10 @@ __prompt_git(){
 
 # Different color for native windows prompts
 PCOLOR="\001\e[00;92m\002"
+[ -n "$USE_RED_PROMPT" ] && PCOLOR="\001\e[00;91m\002"
 if [ "$(uname -o)" = "Msys" ]; then
     PCOLOR="\001\e[00;33m\002"
+    [ -n "$USE_RED_PROMPT" ] && PCOLOR="\001\e[38;5;174m\002"
 fi
 PS1+="[$PCOLOR\u@\h:\001\e[00;94m\002\W\001\e[00m\002]"
 PS1+="\$(__prompt_git)"
