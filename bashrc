@@ -52,7 +52,7 @@ if type "wslpath" > /dev/null 2>&1; then
 fi
 
 # Make duplicate tab work in windows terminal using MSYS2
-if [ "$(uname -o)" = "Msys" ] || true; then
+if [ "$(uname -o)" = "Msys" ]; then
     PROMPT_COMMAND=${PROMPT_COMMAND:+"$PROMPT_COMMAND; "}'printf "\e]9;9;%s\e\\" "$(__msys_to_winpath "$PWD")"'
 fi
 
