@@ -34,41 +34,6 @@ if (-not ($IsWindows -or $IsMacOS)){
     }
 }
 
-# Tmux ssh fixes
-if(-not $IsWindows) {
-    # All this handles tmux detach then reattach with different ssh agent
-    # See aliases file for more details. These are pwsh port
-    function fixssh() {
-        $auth_sock = tmux showenv -s SSH_AUTH_SOCK 2>$null
-        if($auth_sock){
-            $name, $value = $auth_sock -split '=', 2
-            Set-Content -Path "env:\$name" -Value $value
-        }
-        $agent_pid = tmux showenv -s SSH_AGENT_PID 2>$null
-        if($agent_pid){
-            $name, $value = $agent_pid -split '=', 2
-            Set-Content -Path "env:\$name" -Value $value
-        }
-    }
-    function InvokeFixSshGit(){
-        fixssh >$null 2>&1
-        & (Get-Command -CommandType Application -TotalCount 1 git)[0].Source @args
-    }
-    function InvokeFixSshSsh(){
-        fixssh >$null 2>&1
-        & (Get-Command -CommandType Application -TotalCount 1 ssh)[0].Source @args
-    }
-    function InvokeFixSshScp(){
-        fixssh >$null 2>&1
-        & (Get-Command -CommandType Application -TotalCount 1 scp)[0].Source @args
-    }
-    if($Env:TMUX){
-        New-Alias git InvokeFixSshGit
-        New-Alias ssh InvokeFixSshSsh
-        New-Alias scp InvokeFixSshScp
-    }
-}
-
 # open and trash aliases
 New-Alias open ii
 if ($IsWindows) {
@@ -96,6 +61,33 @@ if($IsLinux) {
             $target = & "wslpath" -w $args[0]
             cmd.exe /c start "" "$target" >$null 2>&1
         }
+    }
+}
+
+# NOTE: There is no point to implementing an __in_putty type check in pwsh
+#       On Linux, bash or zsh will be the login shell and have already set
+#       the variable anyway
+#       On Windows, ssh logins go through conhost which intercepts the device
+#       attribute queries so can't detect putty anyway (on windows best workaround
+#       is to manually run set IN_PUTTY=1 in cmd before starting pwsh, zsh, or bash)
+
+function LoadEnvVarTmux($var) {
+    $response = tmux showenv $var 2>$null
+    if($response){
+        $name, $value = $response -split '=', 2
+        Set-Content -Path "env:\$name" -Value $value
+    }
+}
+
+function RefreshEnvTmux() {
+    if ($Env:TMUX) {
+        if(-not $IsWindows){
+            LoadEnvVarTmux SSH_AUTH_SOCK
+            LoadEnvVarTmux SSH_AGENT_PID
+        }
+        LoadEnvVarTmux IN_PUTTY
+        LoadEnvVarTmux DISPLAY
+        LoadEnvVarTMux WAYLAND_DISPLAY
     }
 }
  

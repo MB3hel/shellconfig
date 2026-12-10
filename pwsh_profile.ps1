@@ -156,3 +156,20 @@ if ($Env:IN_PUTTY -eq "1" ) {
     Write-Host "`e[=2c" -NoNewline
 }
 
+# Pre-exec hook like behavior by replacing the function used to
+# read user typed commands before they run
+if (-not (Test-Path Function:\OriginalPSConsoleHostReadLine)) {
+    Copy-Item Function:\PSConsoleHostReadLine Function:\OriginalPSConsoleHostReadLine
+}
+function PSConsoleHostReadLine {
+    $line = OriginalPSConsoleHostReadLine
+
+    # In tmux sessions, refresh env vars before running a command in case of changes
+    # eg to SSH agent or to the IN_PUTTY var
+    if($Env:TMUX){
+        RefreshEnvTmux | Out-Null
+    }
+    
+    return $line
+}
+
