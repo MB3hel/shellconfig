@@ -123,14 +123,11 @@ __in_putty() {
 
     # Query device attributes
     old_tty="$(stty -g)"                                # Save old settings
-    stty -echo -icanon min 0 time 2                     # required for DA query
-    while IFS= read -r -t 0 < /dev/tty; do true; done   # Clear
+    stty -echo -icanon min 0 time 1                     # required for DA query
     printf '\e[c' > /dev/tty                            # Send Primary DA query
     IFS= read -r -t 1 -d c da1 < /dev/tty               # Read response (until 'c')
-    while IFS= read -r -t 0 < /dev/tty; do true; done   # Clear
     printf '\e[>c' > /dev/tty                           # Send Secondary DA query
     IFS= read -r -t 1 -d c da2 < /dev/tty               # Read response (until 'c')
-    while IFS= read -r -t 0 < /dev/tty; do true; done   # Clear
     stty "$old_tty"                                     # Restore settings
 
     # Strip escape
