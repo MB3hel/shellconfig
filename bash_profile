@@ -45,3 +45,8 @@ fi
 
 # Enable windows symlinks in msys2 (requires developer mode)
 [ "$(uname -o)" = "Msys" ] && export MSYS='winsymlinks:nativestrict'
+
+# Avoid tmux socket collisions in distrobox containers which share /tmp
+if [ -n "$CONTAINER_ID" ]; then
+    export TMUX_TMPDIR="/var/tmp/"
+fi
