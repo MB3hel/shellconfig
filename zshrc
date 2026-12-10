@@ -196,13 +196,15 @@ fi
 if [ -z "$IN_PUTTY" ]; then
     if __in_putty; then
         export IN_PUTTY=1
-
-        # I often configure PuTTY to use a line cursor so escapes can be used by (eg vim) to switch
-        # between "normal" cursor mode (whatever is in PuTTY GUI) and "big" cursor mode (always block)
-        # This is the only form of dynamic cursor changing PuTTY seems to support.
-        # However, I prefer a block cursor normally. So "fake" that being the default by changing it now
-        printf '\e[=2c'
     else
         export IN_PUTTY=0
     fi
 fi
+if [ $IN_PUTTY -eq 1 ]; then
+    # I often configure PuTTY to use a line cursor so escapes can be used by (eg vim) to switch
+    # between "normal" cursor mode (whatever is in PuTTY GUI) and "big" cursor mode (always block)
+    # This is the only form of dynamic cursor changing PuTTY seems to support.
+    # However, I prefer a block cursor normally. So "fake" that being the default by changing it now
+    printf '\e[=2c'
+fi
+
