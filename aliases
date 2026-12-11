@@ -22,6 +22,11 @@ alias fgrep='fgrep --color=auto'
 alias egrep='egrep --color=auto'
 alias db='distrobox'
 
+# Nologo powershell by default
+if type pwsh > /dev/null 2>&1; then
+    alias pwsh="pwsh -nologo"
+fi
+
 if [ "$(uname -o)" != "Msys" ] && [ "$(uname -o)" != "Darwin" ]; then 
     # On many linux distros, "vim" is compiled without X11 support (and thus no support for clipboard
     # integration). In such cases "vimx" usually has x11, but is still not GUI vim

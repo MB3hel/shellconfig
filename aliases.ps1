@@ -34,6 +34,12 @@ if (-not ($IsWindows -or $IsMacOS)){
     }
 }
 
+# Run pwsh with nologo
+function InvokePwsh() {
+    & (Get-Command pwsh -CommandType Application | Select-Object -First 1) -NoLogo @args
+}
+New-Alias pwsh InvokePwsh
+
 # open and trash aliases
 New-Alias open ii
 if ($IsWindows) {
