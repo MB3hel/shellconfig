@@ -13,13 +13,25 @@ __expand_alias() {
   fi
 }
 
-# General aliases
-alias ls='ls --color=auto'
-alias la='ls -A --color=auto'
-alias ll='ls -alF --color=auto'
-alias grep='grep --color=auto'
-alias fgrep='fgrep --color=auto'
-alias egrep='egrep --color=auto'
+# ls aliases
+__LS_OPTS=""
+if ls --group-directories-first > /dev/null 2>&1; then __LS_OPTS="$__LS_OPTS --group-directories-first"; fi
+if ls --color=auto > /dev/null 2>&1; then __LS_OPTS="$__LS_OPTS --color=auto"; fi
+alias ls="ls $__LS_OPTS"
+alias la="ls -A $__LS_OPTS"
+if ls -h > /dev/null 2>&1; then __LS_OPTS="$__LS_OPTS -h"; fi
+alias ll="ls -alF $__LS_OPTS"
+unset __LS_OPTS
+
+# grep aliases
+__GREP_OPTS=""
+if echo "a" | grep --color=auto "a" > /dev/null 2>&1; then __GREP_OPTS="$__GREP_OPTS --color=auto"; fi
+alias grep="grep $__GREP_OPTS"
+alias fgrep="fgrep $__GREP_OPTS"
+alias egrep="egrep $__GREP_OPTS"
+unset __GREP_OPTS
+
+# Misc
 alias db='distrobox'
 
 # Nologo powershell by default
