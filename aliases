@@ -107,7 +107,12 @@ if [ "$(uname -o)" = "Msys" ]; then
 
     create_wlalias(){
         if type $1 > /dev/null 2>&1; then
-            alias $(basename "$1")="winlaunch \"$(which $1)\""
+            local target
+            if ! target="$(__expand_alias "$1")"; then
+                target="\"$(which "$1")\""
+            fi
+            unalias "$1" > /dev/null 2>&1 || true
+            alias $(basename "$1")="winlaunch $target"
         fi
     }
 
