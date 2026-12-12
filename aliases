@@ -99,10 +99,23 @@ if [ "$(uname -o)" = "Msys" ]; then
     # This seems to not always be needed. Mostly an issue when attaching to existing tmux
     # that was started either from mintty or remote SSH session
     # Later trying to attach from windows terminal will break things
+    __REAL_TMUX="$(which tmux)"
     tmux(){
-        # ORIG_TERM="$TERM"
-        # ORIG_TERM="$ORIG_TERM" script -q -O /dev/null -c "tmux ${@}"
-        script -q -O /dev/null -c "tmux ${@}"
+        if [ -z "$TMUX" ]; then
+            local cmd="$__REAL_TMUX"
+            local arg
+            for arg in "$@"; do
+                cmd="$cmd $(printf '%q' "$arg")"
+            done
+            script -q -O /dev/null -c "$cmd"
+        else
+            # If already in tmux don't wrap this
+            # shell configs or other programs may invoke tmux inside a tmux shell
+            # for things like showenv or show-option
+            # Script breaks this by combining stdout and stderr of the tmux command
+            # and also not propogating out the return code
+            "$__REAL_TMUX" "$@"
+        fi
     }
 
     create_wlalias(){
