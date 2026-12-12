@@ -97,9 +97,19 @@ function prompt {
     }
     $prompt += "["
     if($IsWindows) {
-        $prompt += "$($PSStyle.Foreground.Yellow)$user@${hostname}:$($PSStyle.Reset)"
+        if([string]::IsNullOrEmpty($Env:USE_RED_PROMPT)) {
+            $prompt += "$($PSStyle.Foreground.Yellow)"
+        } else {
+            $prompt += "`e[38;5;173m"
+        }
+        $prompt += "$user@${hostname}:$($PSStyle.Reset)"
     } else {
-        $prompt += "$($PSStyle.Foreground.BrightGreen)$user@${hostname}:$($PSStyle.Reset)"
+        if([string]::IsNullOrEmpty($Env:USE_RED_PROMPT)) {
+            $prompt += "$($PSStyle.Foreground.BrightGreen)"
+        } else {
+            $prompt += "$($PSStyle.Foreground.BrightRed)"
+        }
+        $prompt += "$user@${hostname}:$($PSStyle.Reset)"
     }
     $prompt += "$($PSStyle.Foreground.BrightBlue)$curloc$($PSStyle.Reset)"
     $prompt += "]"
