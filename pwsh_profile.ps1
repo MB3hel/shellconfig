@@ -56,7 +56,7 @@ function DoPromptEnvironment {
         $chroot = Get-Content -Path "/etc/debian_chroot" -TotalCount 1
         $out += "($chroot)"
     }
-    if($Env:VIRTUAL_ENV) {
+    if($Env:VIRTUAL_ENV -and $Env:VIRTUAL_ENV_DISABLE_PROMPT -eq "disablebyshellconfig") {
         if($Env:VIRTUAL_ENV_PROMPT) {
             $out += "($Env:VIRTUAL_ENV_PROMPT)"
         } else {
@@ -123,7 +123,8 @@ function prompt {
 }
 
 # Disable default venv prompt, will handle custom
-$Env:VIRTUAL_ENV_DISABLE_PROMPT = "1"
+# Use special value so VIRTUAL_ENV_DISABLE_PROMPT=1 will still fully disable
+$Env:VIRTUAL_ENV_DISABLE_PROMPT = "disablebyshellconfig"
 
 # Load aliases
 . $PsScriptRoot/aliases.ps1
