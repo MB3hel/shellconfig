@@ -91,15 +91,18 @@ if [ "$(uname -o)" = "Msys" ]; then
     precmd_functions+=(__wt_dup_path)
 fi
 
+
 __prompt_venv(){
     [ "${VIRTUAL_ENV_DISABLE_PROMPT:-}" != "disablebyshellconfig" ] && return 0
-    if [ -n "$VIRTUAL_ENV" ]; then
-        if [ -n "$VIRTUAL_ENV_PROMPT" ]; then
-            printf "($VIRTUAL_ENV_PROMPT)"
-        else
-            __VENV_NO_BACKSLASH="${VIRTUAL_ENV//'\'//}"
-            printf "("${__VENV_NO_BACKSLASH##*/}")"
-        fi
+    if [ -n "$VIRTUAL_ENV_PROMPT" ]; then
+        local p="$VIRTUAL_ENV_PROMPT"
+        p="${p#*\(}"                        # Remove before first '('
+        p="${p%%)*}"                        # Remove after first ')'
+        printf "($p)"
+    elif [ -n "$VIRTUAL_ENV" ]; then
+        local p="${VIRTUAL_ENV//'\'//}"     # backslash into forward slash
+        p="${p##*/}"                        # remove trailing slash
+        printf "($p)"
     fi
 }
 
