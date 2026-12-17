@@ -64,7 +64,7 @@ zle -N zle-line-finish
 autoload -U colors && colors
 setopt PROMPT_SUBST
 unset PROMPT # In case system profile/rc sets this
-PS1='${__PROMPT_ARROW}'
+PS1=""
 
 
 # Alternative to cygpath -w b/c it can be slow if windows defender doesn't exclude msys2 install
@@ -91,28 +91,28 @@ if [ "$(uname -o)" = "Msys" ]; then
     precmd_functions+=(__wt_dup_path)
 fi
 
-
-__prompt_venv(){
-    [ "${VIRTUAL_ENV_DISABLE_PROMPT:-}" != "disablebyshellconfig" ] && return 0
-    if [ -n "$VIRTUAL_ENV_PROMPT" ]; then
-        local p="$VIRTUAL_ENV_PROMPT"
-        p="${p#*\(}"                        # Remove before first '('
-        p="${p%%)*}"                        # Remove after first ')'
-        printf "($p)"
-    elif [ -n "$VIRTUAL_ENV" ]; then
-        local p="${VIRTUAL_ENV//'\'//}"     # backslash into forward slash
-        p="${p##*/}"                        # remove trailing slash
-        printf "($p)"
-    fi
-}
-
 __prompt_construct(){
-    # Set __PROMPT_ARROW based on exit status of last command
-    # Green arrow on exit status 0, else red
-    if [ $? -ne 0 ]; then
-        __PROMPT_ARROW="$(printf "%%{\e[00;91m%%}→%%{\e[00m%%}")"
+    local ec=$?
+    local red_arrow=$'%{\e[00;91m%}→%{\e[00m%}'
+    local green_arrow=$'%{\e[00;92m%}→%{\e[00m%}'
+
+    # python venvs like to put spaces after the environment makeing the prompt look like
+    # ->(venv) [user@hostname]$
+    # I don't like the space. So get rid of any spaces before the first '['
+    local pre_sb="${PS1%%\[*}"
+    local rest="${PS1#"$pre_sb"}"
+    pre_sb="${pre_sb// /}"
+    PS1="$pre_sb$rest"
+     
+    # Remove the arrows anywhere they appeared in the old PS1
+    PS1="${PS1//"$red_arrow"/}"
+    PS1="${PS1//"$green_arrow"/}"
+
+    # Then place the correct arrow at the front (so it stays at the left even in venv, etc)
+    if [ $ec -ne 0 ]; then
+        PS1="${red_arrow}${PS1}"
     else
-        __PROMPT_ARROW="$(printf "%%{\e[00;92m%%}→%%{\e[00m%%}")"
+        PS1="${green_arrow}${PS1}"
     fi
 }
 precmd_functions=(__prompt_construct $precmd_functions)
@@ -132,11 +132,6 @@ if [[ -f /etc/debian_chroot ]]; then
     chroot_name=$(cat /etc/debian_chroot)
     PS1+="($chroot_name)"
 fi
-PS1+='$(__prompt_venv)'
-# Custom prompt puts the venv name after the arrow
-# But don't set this to something generic that a user might set
-# this allows the user to still disable by eg setting to 1
-VIRTUAL_ENV_DISABLE_PROMPT=disablebyshellconfig
 
 # Git status for prompt
 __prompt_git(){
