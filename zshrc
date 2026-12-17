@@ -95,20 +95,23 @@ __prompt_construct(){
     local ec=$?
     local red_arrow=$'%{\e[00;91m%}→%{\e[00m%}'
     local green_arrow=$'%{\e[00;92m%}→%{\e[00m%}'
-
-    # python venvs like to put spaces after the environment makeing the prompt look like
-    # ->(venv) [user@hostname]$
-    # I don't like the space. So get rid of any spaces before the first '['
-    local pre_sb="${PS1%%\[*}"
-    local rest="${PS1#"$pre_sb"}"
-    pre_sb="${pre_sb// /}"
-    PS1="$pre_sb$rest"
-     
+ 
     # Remove the arrows anywhere they appeared in the old PS1
     PS1="${PS1//"$red_arrow"/}"
     PS1="${PS1//"$green_arrow"/}"
+    
+    # Get anything before the base PS1 saved by this script (which has no arrow but also no venv, 
+    # or anything similar added later) and modify the additions slightly
+    # NOTE: This assumes nothing is ever appended to the prompt as that would not really make sense
+    local ps1_additions="${PS1%%"$__SHELLCONFIG_PS1"*}"
+    if [ -n "$ps1_additions" ]; then
+        # Remove trailing spaces on any additions so there is no space before the [user@hostname]
+        local trailing_spaces="${ps1_additions##*[![:blank:]]}"
+        local ps1_additions_no_space="${ps1_additions%"$trailing_spaces"}"
+        PS1="$ps1_additions_no_space$__SHELLCONFIG_PS1"
+    fi 
 
-    # Then place the correct arrow at the front (so it stays at the left even in venv, etc)
+    # Finally add the correct arrow at the very left (even if something like a venv prepended)
     if [ $ec -ne 0 ]; then
         PS1="${red_arrow}${PS1}"
     else
@@ -173,6 +176,9 @@ fi
 PS1+="[%{$PCOLOR%}%n@%m:%{"$'\e[0;94m'"%}%1~%{$reset_color%}]"
 PS1+="\$(__prompt_git)"
 PS1+="%% "
+
+# Internal copy of the unmodified PS1 used by this script
+__SHELLCONFIG_PS1="$PS1"
 
 # --------------------------------------------------------------------------------------------------
 
