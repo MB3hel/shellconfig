@@ -57,3 +57,10 @@ if [ -n "$CONTAINER_ID" ]; then
     export TMUX_TMPDIR="/var/tmp/"
 fi
 
+# Drop invalid SSH askpass settings (usually relevant when using distrobox container under a desktop
+# envoronment login eg plasma which may set this to something illegal inside the container)
+if [[ -z "$SSH_ASKPASS" ]] || ! command -v "$SSH_ASKPASS" >/dev/null 2>&1; then
+    unset SSH_ASKPASS
+    unset SSH_ASKPASS_REQUIRE
+fi
+
